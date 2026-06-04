@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HIDUP — Panduan Hidup yang Nggak Bikin Bosan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080a0f;
+  --surface:#0d1018;
+  --surface2:#12151e;
+  --border:rgba(255,255,255,0.07);
+  --text:#e8eaf0;
+  --muted:#5a6070;
+  --accent:#00e5a0;
+  --accent2:#ff6b35;
+  --accent3:#7c6dfa;
+  --gold:#f0c040;
+  --white:#ffffff;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Lora',serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:99999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1.5px solid rgba(0,229,160,0.4);
+  border-radius:50%;pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.18s ease,width 0.3s,height 0.3s,border-color 0.3s;
+}
+body:has(a:hover) #cursor,body:has(button:hover) #cursor{width:20px;height:20px;}
+body:has(a:hover) #cursor-ring,body:has(button:hover) #cursor-ring{width:56px;height:56px;border-color:rgba(0,229,160,0.6);}
+
+/* CANVAS BG */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:1.2rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid transparent;
+  transition:border-color 0.3s,background 0.3s,backdrop-filter 0.3s;
+}
+nav.scrolled{
+  background:rgba(8,10,15,0.85);
+  backdrop-filter:blur(16px);
+  border-color:var(--border);
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:1.35rem;letter-spacing:0.08em;
+  color:var(--white);text-decoration:none;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.nav-logo .dot{
+  width:8px;height:8px;background:var(--accent);
+  border-radius:50%;display:inline-block;
+  animation:pulse-dot 2s ease infinite;
+}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(0,229,160,0.5)}50%{box-shadow:0 0 0 6px rgba(0,229,160,0)}}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{
+  text-decoration:none;color:var(--muted);
+  font-family:'Syne',sans-serif;font-size:0.78rem;
+  font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  transition:color 0.2s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;
+  height:1px;background:var(--accent);transform:scaleX(0);
+  transition:transform 0.2s;transform-origin:left;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:8rem 2.5rem 4rem;
+}
+.hero-grid-overlay{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,160,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,160,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);
+}
+.hero-glow{
+  position:absolute;
+  width:700px;height:700px;
+  background:radial-gradient(circle,rgba(0,229,160,0.06) 0%,transparent 60%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.hero-content{
+  position:relative;z-index:1;
+  max-width:900px;margin:0 auto;text-align:center;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;color:var(--accent);
+  letter-spacing:0.2em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:0.6rem;
+  margin-bottom:2rem;
+  animation:fadeUp 0.9s ease both;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  width:40px;
+}
+.hero-title{
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:clamp(3.5rem,9vw,7.5rem);
+  line-height:0.95;letter-spacing:-0.02em;
+  color:var(--white);
+  animation:fadeUp 0.9s 0.1s ease both;
+}
+.hero-title .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-title .line3{
+  display:block;font-style:italic;
+  font-family:'Lora',serif;font-weight:400;
+  color:rgba(255,255,255,0.3);font-size:0.6em;
+  letter-spacing:0.01em;
+}
+.hero-desc{
+  margin:2rem auto 0;max-width:520px;
+  font-size:1rem;color:var(--muted);line-height:1.75;
+  animation:fadeUp 0.9s 0.2s ease both;
+}
+.hero-actions{
+  margin-top:2.5rem;
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 0.9s 0.3s ease both;
+}
+.btn{
+  font-family:'Syne',sans-serif;font-weight:600;
+  font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.9rem 2.2rem;border-radius:4px;
+  text-decoration:none;border:none;cursor:pointer;
+  transition:all 0.2s;display:inline-flex;align-items:center;gap:0.5rem;
+}
+.btn-green{
+  background:var(--accent);color:#080a0f;
+  box-shadow:0 0 30px rgba(0,229,160,0.25);
+}
+.btn-green:hover{box-shadow:0 0 50px rgba(0,229,160,0.45);transform:translateY(-2px)}
+.btn-outline{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-outline:hover{border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.04)}
+.hero-stats{
+  margin-top:4rem;
+  display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;
+  animation:fadeUp 0.9s 0.4s ease both;
+}
+.stat-item{text-align:center}
+.stat-num{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:2rem;color:var(--white);
+  background:linear-gradient(135deg,var(--white),rgba(255,255,255,0.5));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.stat-label{font-size:0.72rem;color:var(--muted);letter-spacing:0.08em;font-family:'JetBrains Mono',monospace}
+
+/* TICKER */
+.ticker-wrap{
+  background:var(--accent);color:#080a0f;
+  padding:0.7rem 0;overflow:hidden;
+  position:relative;z-index:10;
+}
+.ticker-track{
+  display:flex;gap:0;
+  animation:ticker 30s linear infinite;
+  white-space:nowrap;
+}
+.ticker-item{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;
+  padding:0 2rem;display:inline-flex;align-items:center;gap:1rem;
+}
+.ticker-sep{opacity:0.4}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTION BASE */
+section{position:relative;z-index:1;padding:6rem 2.5rem}
+.container{max-width:1120px;margin:0 auto}
+.section-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.68rem;color:var(--accent);
+  letter-spacing:0.18em;text-transform:uppercase;
+  margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem;
+}
+.section-eyebrow::before{content:'//';opacity:0.5}
+.section-title{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(2rem,5vw,3.2rem);
+  color:var(--white);line-height:1.1;margin-bottom:1rem;
+}
+.section-sub{color:var(--muted);font-size:0.95rem;line-height:1.75;max-width:480px}
+
+/* TIPS MASONRY */
+.tips-masonry{
+  columns:3;column-gap:1.5rem;margin-top:3.5rem;
+}
+@media(max-width:900px){.tips-masonry{columns:2}}
+@media(max-width:580px){.tips-masonry{columns:1}}
+.tip-brick{
+  break-inside:avoid;margin-bottom:1.5rem;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;padding:1.8rem;
+  position:relative;overflow:hidden;
+  transition:transform 0.25s,box-shadow 0.25s,border-color 0.25s;
+}
+.tip-brick::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,229,160,0.04),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.tip-brick:hover{
+  transform:translateY(-5px);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 0 1px rgba(0,229,160,0.15);
+  border-color:rgba(0,229,160,0.2);
+}
+.tip-brick:hover::before{opacity:1}
+.tip-cat{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;
+  padding:0.2rem 0.7rem;border-radius:20px;
+  display:inline-block;margin-bottom:1rem;
+}
+.cat-health{background:rgba(0,229,160,0.1);color:var(--accent)}
+.cat-mind{background:rgba(124,109,250,0.1);color:var(--accent3)}
+.cat-money{background:rgba(240,192,64,0.1);color:var(--gold)}
+.cat-sleep{background:rgba(255,107,53,0.1);color:var(--accent2)}
+.tip-brick h3{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:1rem;color:var(--white);margin-bottom:0.6rem;
+  line-height:1.3;
+}
+.tip-brick p{font-size:0.86rem;color:var(--muted);line-height:1.7}
+.tip-num{
+  position:absolute;top:1.5rem;right:1.5rem;
+  font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;
+  color:rgba(255,255,255,0.04);line-height:1;
+}
+.tip-brick.featured{
+  background:linear-gradient(135deg,rgba(0,229,160,0.08),rgba(124,109,250,0.06));
+  border-color:rgba(0,229,160,0.15);
+}
+.tip-brick.featured h3{font-size:1.2rem}
+
+/* DAILY WIDGET */
+.daily-section{background:var(--surface)}
+.daily-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1.5rem;margin-top:3rem;
+}
+@media(max-width:700px){.daily-grid{grid-template-columns:1fr}}
+.daily-card{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:16px;padding:2rem;
+  transition:border-color 0.2s;
+}
+.daily-card:hover{border-color:rgba(255,255,255,0.15)}
+.daily-card-title{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.daily-card-title .ico{font-size:1rem}
+
+/* MOOD CHECKER */
+.mood-row{display:flex;gap:0.6rem;margin-bottom:1rem;flex-wrap:wrap}
+.mood-btn{
+  font-size:1.5rem;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:10px;padding:0.6rem 0.8rem;
+  cursor:pointer;transition:all 0.2s;
+}
+.mood-btn:hover,.mood-btn.active{
+  background:rgba(255,255,255,0.1);
+  border-color:rgba(255,255,255,0.2);
+  transform:scale(1.1);
+}
+.mood-result{
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.88rem;color:var(--muted);
+  min-height:40px;line-height:1.6;
+  transition:opacity 0.3s;
+}
+
+/* WATER TRACKER */
+.water-cups{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.cup{
+  width:36px;height:36px;border-radius:8px;
+  border:1.5px solid rgba(0,229,160,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;cursor:pointer;
+  background:transparent;transition:all 0.18s;
+}
+.cup.filled{background:rgba(0,229,160,0.15);border-color:var(--accent)}
+.cup:hover{transform:scale(1.1)}
+.water-info{font-size:0.82rem;color:var(--muted)}
+.water-info strong{color:var(--accent)}
+
+/* QUOTE ROTATOR */
+.quote-box{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:16px;padding:2.5rem 2rem;
+  text-align:center;margin-top:1.5rem;
+  position:relative;overflow:hidden;
+}
+.quote-box::before{
+  content:'\201C';
+  position:absolute;top:-0.5rem;left:1rem;
+  font-family:'Lora',serif;font-size:8rem;
+  color:rgba(0,229,160,0.06);line-height:1;
+  pointer-events:none;
+}
+.quote-text{
+  font-family:'Lora',serif;font-style:italic;
+  font-size:1.1rem;color:var(--text);
+  line-height:1.65;margin-bottom:1rem;
+  transition:opacity 0.35s,transform 0.35s;
+}
+.quote-author{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;color:var(--muted);letter-spacing:0.1em;
+}
+.quote-nav{
+  display:flex;gap:0.5rem;justify-content:center;margin-top:1.5rem;
+}
+.quote-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--border);cursor:pointer;
+  transition:background 0.2s,transform 0.2s;
+}
+.quote-dot.active{background:var(--accent);transform:scale(1.3)}
+
+/* HABIT TRACKER DARK */
+.habit-section{
+  background:linear-gradient(180deg,var(--bg) 0%,var(--surface) 100%);
+}
+.habits-board{
+  margin-top:3rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:1rem;
+}
+@media(max-width:640px){.habits-board{grid-template-columns:1fr}}
+.hb-item{
+  display:flex;align-items:center;gap:1rem;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:14px;padding:1.2rem 1.5rem;
+  cursor:pointer;transition:all 0.22s;user-select:none;
+}
+.hb-item:hover{border-color:rgba(255,255,255,0.15);background:rgba(255,255,255,0.04)}
+.hb-item.done{
+  background:rgba(0,229,160,0.06);
+  border-color:rgba(0,229,160,0.25);
+}
+.hb-check{
+  width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;transition:all 0.2s;
+}
+.hb-item.done .hb-check{
+  background:var(--accent);border-color:var(--accent);color:#080a0f;
+}
+.hb-text{flex:1}
+.hb-name{font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:600;color:var(--text)}
+.hb-sub{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);margin-top:2px}
+.hb-item.done .hb-name{color:var(--accent)}
+.habit-progress-bar-wrap{
+  margin-top:2rem;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem;
+  display:flex;gap:1.5rem;align-items:center;
+}
+.hb-pct-big{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:3rem;color:var(--white);flex-shrink:0;line-height:1;
+}
+.hb-bar-col{flex:1}
+.hb-bar-track{
+  height:6px;background:var(--surface);
+  border-radius:3px;overflow:hidden;
+}
+.hb-bar-fill{
+  height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  border-radius:3px;transition:width 0.5s ease;
+  width:0%;
+}
+.hb-bar-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--muted);margin-top:0.5rem;
+}
+
+/* CALCULATOR */
+.calc-section{background:var(--surface)}
+.calc-tabs{
+  display:flex;gap:0.5rem;margin-bottom:2rem;flex-wrap:wrap;
+}
+.calc-tab{
+  font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:600;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:0.55rem 1.2rem;border-radius:6px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;
+}
+.calc-tab.active{background:var(--accent);color:#080a0f;border-color:var(--accent)}
+.calc-panel{display:none}
+.calc-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:640px){.calc-panel.active{grid-template-columns:1fr}}
+.calc-form{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:2rem}
+.calc-form h3{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:1.1rem;color:var(--white);margin-bottom:1.5rem;
+}
+.field{margin-bottom:1.2rem}
+.field label{
+  display:block;font-family:'JetBrains Mono',monospace;
+  font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:0.5rem;
+}
+.field input,.field select{
+  width:100%;padding:0.7rem 1rem;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-family:'Lora',serif;font-size:0.9rem;
+  color:var(--text);outline:none;
+  transition:border-color 0.2s;
+}
+.field input:focus,.field select:focus{border-color:rgba(0,229,160,0.4)}
+.field select option{background:var(--surface)}
+.btn-calc{
+  width:100%;padding:0.8rem;
+  background:var(--accent);color:#080a0f;
+  border:none;border-radius:8px;
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;
+  cursor:pointer;margin-top:0.5rem;
+  transition:opacity 0.2s,transform 0.2s;
+}
+.btn-calc:hover{opacity:0.88;transform:translateY(-1px)}
+.calc-output{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:16px;padding:2rem;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.output-label{
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:0.5rem;
+}
+.output-val{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:3.5rem;color:var(--white);line-height:1;
+  margin-bottom:0.4rem;
+}
+.output-cat{font-family:'Lora',serif;font-style:italic;font-size:1rem;color:var(--muted)}
+.output-bar{
+  margin-top:1.5rem;height:4px;background:var(--surface2);
+  border-radius:2px;overflow:hidden;
+}
+.output-bar-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  width:0%;transition:width 0.8s ease;
+}
+.output-tips{
+  margin-top:1.5rem;
+  display:flex;flex-direction:column;gap:0.5rem;
+}
+.output-tip{
+  font-size:0.8rem;color:var(--muted);
+  padding-left:1rem;border-left:2px solid var(--accent);
+  line-height:1.55;
+}
+
+/* POMODORO */
+.pomo-section{
+  background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,229,160,0.04),transparent),var(--bg);
+  text-align:center;
+}
+.pomo-wrap{margin-top:3.5rem}
+.pomo-mode-row{display:flex;gap:0.6rem;justify-content:center;margin-bottom:2.5rem;flex-wrap:wrap}
+.pomo-mode-btn{
+  font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:600;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:0.5rem 1.3rem;border-radius:40px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;
+}
+.pomo-mode-btn.active{background:rgba(0,229,160,0.1);color:var(--accent);border-color:rgba(0,229,160,0.3)}
+.pomo-clock{
+  position:relative;width:260px;height:260px;
+  margin:0 auto;
+}
+.pomo-clock svg{transform:rotate(-90deg)}
+.pomo-clock-inner{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:0.2rem;
+}
+.pomo-time{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:4rem;color:var(--white);line-height:1;
+}
+.pomo-mode-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);
+}
+.pomo-btns{display:flex;gap:0.8rem;justify-content:center;margin-top:1.8rem;flex-wrap:wrap}
+.pomo-btn{
+  font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:600;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:0.7rem 1.8rem;border-radius:8px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text);cursor:pointer;transition:all 0.2s;
+}
+.pomo-btn.primary{background:var(--accent);color:#080a0f;border-color:var(--accent)}
+.pomo-btn:hover{background:rgba(255,255,255,0.07)}
+.pomo-btn.primary:hover{opacity:0.88}
+.pomo-sessions-row{
+  display:flex;gap:0.4rem;justify-content:center;
+  margin-top:1.5rem;
+}
+.pomo-session-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--border);transition:background 0.3s;
+}
+.pomo-session-dot.filled{background:var(--accent)}
+.pomo-session-text{
+  margin-top:0.8rem;
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+  color:var(--muted);letter-spacing:0.1em;
+}
+
+/* HEALTH FACTS */
+.facts-section{background:var(--surface)}
+.facts-ticker{
+  margin-top:3rem;display:flex;flex-direction:column;gap:1rem;
+}
+.fact-row{
+  display:flex;align-items:flex-start;gap:1.5rem;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem 1.8rem;
+  transition:border-color 0.2s,transform 0.2s;
+}
+.fact-row:hover{border-color:rgba(255,255,255,0.15);transform:translateX(4px)}
+.fact-num{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:2rem;color:var(--accent);opacity:0.4;
+  flex-shrink:0;min-width:48px;line-height:1;
+}
+.fact-body h4{
+  font-family:'Syne',sans-serif;font-weight:700;
+  color:var(--white);font-size:0.95rem;margin-bottom:0.3rem;
+}
+.fact-body p{font-size:0.83rem;color:var(--muted);line-height:1.65}
+.fact-tag{
+  margin-left:auto;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.2rem 0.6rem;border-radius:4px;
+  background:rgba(124,109,250,0.1);color:var(--accent3);
+  align-self:flex-start;
+}
+
+/* FOOTER */
+footer{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:3rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1.5rem;
+}
+.footer-left .logo{
+  font-family:'Syne',sans-serif;font-weight:800;
+  color:var(--white);font-size:1.2rem;
+  letter-spacing:0.08em;
+}
+.footer-left p{font-size:0.8rem;color:var(--muted);margin-top:0.4rem}
+.footer-right{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);letter-spacing:0.06em}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.65s ease,transform 0.65s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:none}
+}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.2rem}
+  .nav-links{display:none}
+  section{padding:4rem 1.2rem}
+  .hero{padding:7rem 1.2rem 3rem}
+  footer{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#">
+    <span class="dot"></span>HIDUP
+  </a>
+  <ul class="nav-links">
+    <li><a href="#tips">Tips</a></li>
+    <li><a href="#daily">Harian</a></li>
+    <li><a href="#habit">Kebiasaan</a></li>
+    <li><a href="#kalkulator">Kalkulator</a></li>
+    <li><a href="#fokus">Fokus</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-overlay"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Panduan hidup yang berguna</div>
+    <h1 class="hero-title">
+      Hidup lebih
+      <span class="line2">Cerdas.</span>
+      <span class="line3">bukan lebih keras</span>
+    </h1>
+    <p class="hero-desc">Tips nyata, alat bantu interaktif, dan kebiasaan sederhana yang bikin perbedaan besar dalam jangka panjang.</p>
+    <div class="hero-actions">
+      <a href="#tips" class="btn btn-green">Mulai Eksplor →</a>
+      <a href="#fokus" class="btn btn-outline">⏱ Timer Fokus</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" data-count="12">0</div>
+        <div class="stat-label">Tips Praktis</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="6">0</div>
+        <div class="stat-label">Habit Tracker</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="3">0</div>
+        <div class="stat-label">Kalkulator</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker-track" id="ticker-track"></div>
+</div>
+
+<!-- TIPS -->
+<section id="tips">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Tips Harian</div>
+      <h2 class="section-title">Yang perlu kamu tahu sekarang</h2>
+      <p class="section-sub">Bukan teori — ini hal-hal yang bisa langsung kamu terapkan hari ini juga.</p>
+    </div>
+    <div class="tips-masonry" id="tips-masonry"></div>
+  </div>
+</section>
+
+<!-- DAILY WIDGET -->
+<section class="daily-section" id="daily">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Widget Harian</div>
+      <h2 class="section-title">Cek kondisi kamu hari ini</h2>
+    </div>
+    <div class="daily-grid">
+      <!-- MOOD -->
+      <div class="daily-card reveal reveal-delay-1">
+        <div class="daily-card-title"><span class="ico">🧠</span> Mood Check-in</div>
+        <div class="mood-row" id="mood-row"></div>
+        <div class="mood-result" id="mood-result">Pilih mood kamu sekarang...</div>
+      </div>
+      <!-- WATER -->
+      <div class="daily-card reveal reveal-delay-2">
+        <div class="daily-card-title"><span class="ico">💧</span> Tracker Air Harian</div>
+        <div class="water-cups" id="water-cups"></div>
+        <div class="water-info" id="water-info">Klik gelas untuk update — target <strong>8 gelas</strong> per hari</div>
+      </div>
+    </div>
+
+    <!-- QUOTE -->
+    <div class="quote-box reveal" style="margin-top:1.5rem">
+      <p class="quote-text" id="q-text"></p>
+      <div class="quote-author" id="q-author"></div>
+      <div class="quote-nav" id="q-dots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HABIT -->
+<section class="habit-section" id="habit">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Habit Tracker</div>
+      <h2 class="section-title">Kebiasaan hari ini</h2>
+      <p class="section-sub">6 kebiasaan kecil yang kalau dilakukan rutin, akan mengubah hidup kamu secara signifikan.</p>
+    </div>
+    <div class="habits-board" id="habits-board"></div>
+    <div class="habit-progress-bar-wrap reveal" style="margin-top:1.5rem">
+      <div class="hb-pct-big" id="hb-pct">0%</div>
+      <div class="hb-bar-col">
+        <div class="hb-bar-track"><div class="hb-bar-fill" id="hb-bar"></div></div>
+        <div class="hb-bar-label" id="hb-bar-label">Belum ada yang selesai — mulai dari yang paling mudah</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KALKULATOR -->
+<section class="calc-section" id="kalkulator">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Kalkulator Kesehatan</div>
+      <h2 class="section-title">Kenali angka-angka tubuhmu</h2>
+      <p class="section-sub">Dua kalkulator yang simple tapi info-nya penting banget buat kesehatan jangka panjang.</p>
+    </div>
+    <div class="calc-tabs" style="margin-top:2.5rem">
+      <button class="calc-tab active" onclick="switchTab('bmi',this)">📊 Kalkulator BMI</button>
+      <button class="calc-tab" onclick="switchTab('water',this)">💧 Kebutuhan Air</button>
+    </div>
+
+    <!-- BMI PANEL -->
+    <div class="calc-panel active" id="tab-bmi">
+      <div class="calc-form">
+        <h3>Hitung BMI kamu</h3>
+        <div class="field"><label>Berat Badan (kg)</label><input type="number" id="b-weight" placeholder="65" min="1" max="300"/></div>
+        <div class="field"><label>Tinggi Badan (cm)</label><input type="number" id="b-height" placeholder="170" min="1" max="300"/></div>
+        <div class="field"><label>Jenis Kelamin</label>
+          <select id="b-gender"><option value="m">Laki-laki</option><option value="f">Perempuan</option></select>
+        </div>
+        <button class="btn-calc" onclick="calcBMI()">Hitung BMI Sekarang</button>
+      </div>
+      <div class="calc-output" id="bmi-out">
+        <div class="output-label">Body Mass Index</div>
+        <div class="output-val" id="bmi-val">—</div>
+        <div class="output-cat" id="bmi-cat">Masukkan data untuk melihat hasil</div>
+        <div class="output-bar"><div class="output-bar-fill" id="bmi-fill"></div></div>
+        <div class="output-tips" id="bmi-tips"></div>
+      </div>
+    </div>
+
+    <!-- WATER PANEL -->
+    <div class="calc-panel" id="tab-water">
+      <div class="calc-form">
+        <h3>Kebutuhan air harianmu</h3>
+        <div class="field"><label>Berat Badan (kg)</label><input type="number" id="w-weight" placeholder="65" min="1" max="300"/></div>
+        <div class="field"><label>Tingkat Aktivitas</label>
+          <select id="w-act">
+            <option value="1.0">Santai (kerja di meja)</option>
+            <option value="1.15">Sedang (olahraga 3x/minggu)</option>
+            <option value="1.3">Aktif (olahraga tiap hari)</option>
+            <option value="1.5">Sangat Aktif (fisik berat)</option>
+          </select>
+        </div>
+        <div class="field"><label>Iklim / Cuaca</label>
+          <select id="w-climate">
+            <option value="1.0">Normal / Sejuk</option>
+            <option value="1.1">Panas / Lembab (tropis)</option>
+            <option value="1.2">Sangat Panas / Banyak keringat</option>
+          </select>
+        </div>
+        <button class="btn-calc" onclick="calcWater()">Hitung Kebutuhan Air</button>
+      </div>
+      <div class="calc-output" id="water-out">
+        <div class="output-label">Kebutuhan Air Per Hari</div>
+        <div class="output-val" id="water-val">—</div>
+        <div class="output-cat" id="water-cat">Masukkan data untuk melihat hasil</div>
+        <div class="output-bar"><div class="output-bar-fill" id="water-fill"></div></div>
+        <div class="output-tips" id="water-tips"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACTS -->
+<section class="facts-section" id="facts">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Fakta Ilmiah</div>
+      <h2 class="section-title">Hal-hal yang kebanyakan orang nggak tahu</h2>
+    </div>
+    <div class="facts-ticker" id="facts-ticker"></div>
+  </div>
+</section>
+
+<!-- POMODORO -->
+<section class="pomo-section" id="fokus">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">Timer Fokus</div>
+      <h2 class="section-title">Teknik Pomodoro</h2>
+      <p class="section-sub" style="margin:0 auto">Kerja 25 menit penuh tanpa gangguan, lalu istirahat 5 menit. Diulang 4x, baru istirahat panjang. Terbukti efektif secara ilmiah.</p>
+    </div>
+    <div class="pomo-wrap">
+      <div class="pomo-mode-row">
+        <button class="pomo-mode-btn active" onclick="setPomoMode('work',this)">Fokus 25 min</button>
+        <button class="pomo-mode-btn" onclick="setPomoMode('short',this)">Istirahat 5 min</button>
+        <button class="pomo-mode-btn" onclick="setPomoMode('long',this)">Istirahat Panjang 15 min</button>
+      </div>
+      <div class="pomo-clock">
+        <svg width="260" height="260" viewBox="0 0 260 260">
+          <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6"/>
+          <circle id="pomo-ring" cx="130" cy="130" r="118" fill="none"
+            stroke="url(#pg)" stroke-width="6"
+            stroke-dasharray="741.4" stroke-dashoffset="0"
+            stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="pg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00e5a0"/>
+              <stop offset="100%" stop-color="#7c6dfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="pomo-clock-inner">
+          <div class="pomo-time" id="pomo-time">25:00</div>
+          <div class="pomo-mode-label" id="pomo-label">Siap?</div>
+        </div>
+      </div>
+      <div class="pomo-btns">
+        <button class="pomo-btn primary" id="pomo-start-btn" onclick="togglePomo()">▶ Mulai</button>
+        <button class="pomo-btn" onclick="resetPomo()">↺ Reset</button>
+        <button class="pomo-btn" onclick="skipPomo()">⏭ Skip</button>
+      </div>
+      <div class="pomo-sessions-row" id="pomo-dots"></div>
+      <div class="pomo-session-text" id="pomo-stext">Selesaikan 4 sesi untuk istirahat panjang</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <div class="logo">HIDUP ●</div>
+    <p>Dibuat untuk membantu kamu hidup lebih baik, setiap harinya.</p>
+  </div>
+  <div class="footer-right">
+    Bagikan ke orang yang butuh ini →
+  </div>
+</footer>
+
+<script>
+// ===== CURSOR =====
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)}
+animRing();
+
+// ===== CANVAS PARTICLES =====
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let particles=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resizeCanvas();window.addEventListener('resize',resizeCanvas);
+class Particle{
+  constructor(){this.reset()}
+  reset(){
+    this.x=Math.random()*canvas.width;
+    this.y=Math.random()*canvas.height;
+    this.r=Math.random()*1.5+0.3;
+    this.vx=(Math.random()-0.5)*0.3;
+    this.vy=(Math.random()-0.5)*0.3;
+    this.alpha=Math.random()*0.4+0.05;
+    this.color=Math.random()>0.7?'0,229,160':'255,255,255';
+  }
+  draw(){
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${this.color},${this.alpha})`;ctx.fill();
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>canvas.width||this.y<0||this.y>canvas.height)this.reset();
+  }
+}
+for(let i=0;i<120;i++)particles.push(new Particle());
+function animParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // draw connections
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=`rgba(0,229,160,${0.05*(1-d/100)})`;ctx.lineWidth=0.5;ctx.stroke();
+      }
+    }
+    particles[i].draw();particles[i].update();
+  }
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ===== NAV SCROLL =====
+const nav=document.getElementById('main-nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>50)});
+
+// ===== TICKER =====
+const tickerItems=['💧 Minum 8 gelas air sehari','🧠 Tidur 7-8 jam itu bukan kemewahan','🏃 30 menit gerak aktif sehari','📱 Kurangi screen time 1 jam sebelum tidur','🥗 Makan sayur setiap hari','💰 Catat pengeluaran harian','📖 Baca 10 menit sehari','🌿 Jalan kaki setelah makan','🎯 Tulis 3 prioritas tiap pagi','😴 Tidur dan bangun di jam yang sama'];
+const track=document.getElementById('ticker-track');
+const full=[...tickerItems,...tickerItems];
+track.innerHTML=full.map(t=>`<span class="ticker-item">${t}<span class="ticker-sep">✦</span></span>`).join('');
+
+// ===== TIPS DATA =====
+const tipsData=[
+  {cat:'health',catLabel:'Kesehatan',title:'Minum air segelas begitu bangun tidur',text:'Setelah 7-8 jam tidur, tubuhmu dehidrasi. Air di pagi hari membantu metabolism, mengurangi lemas, dan mengaktifkan otak lebih cepat dari kopi manapun.',featured:true},
+  {cat:'mind',catLabel:'Produktivitas',title:'Tulis 3 prioritas sebelum buka HP',text:'Sebelum scrolling atau cek notif, tulis 3 hal terpenting hari ini. Ini memproteksi fokusmu dari "tyranny of the urgent" dan memastikan hal penting benar-benar selesai.'},
+  {cat:'sleep',catLabel:'Tidur',title:'Tidur dan bangun di jam yang sama setiap hari',text:'Bahkan di akhir pekan. Konsistensi waktu tidur mengatur ritme sirkadian dan kualitas tidurmu akan meningkat drastis dalam 2 minggu.'},
+  {cat:'money',catLabel:'Keuangan',title:'Aturan 24 jam sebelum belanja non-esensial',text:'Mau beli sesuatu yang bukan kebutuhan? Tunggu 24 jam. Kalau besoknya kamu masih mau, mungkin itu memang kamu butuhkan. Cara ini bisa hemat jutaan per tahun.',featured:true},
+  {cat:'health',catLabel:'Kesehatan',title:'Jalan 10 menit setelah makan besar',text:'Riset menunjukkan ini bisa menurunkan kadar gula darah post-meal sampai 30%. Juga bagus untuk pencernaan dan mood sore hari.'},
+  {cat:'mind',catLabel:'Produktivitas',title:'Matikan notifikasi semua app kecuali telepon',text:'Otak butuh 23 menit rata-rata untuk kembali fokus setelah terganggu notifikasi. Cek email dan chat di waktu yang kamu tentukan sendiri.'},
+  {cat:'sleep',catLabel:'Tidur',title:'No screen 1 jam sebelum tidur',text:'Cahaya biru dari layar menghambat produksi melatonin (hormon tidur). Ganti dengan buku fisik, stretching, atau ngobrol.'},
+  {cat:'money',catLabel:'Keuangan',title:'Bayar dirimu sendiri pertama',text:'Begitu dapat gaji, langsung transfer 10-20% ke rekening tabungan terpisah sebelum bayar apapun. Hidup dengan sisanya. Ini namanya "pay yourself first."'},
+  {cat:'health',catLabel:'Kesehatan',title:'Duduk setiap 45-50 menit, berdiri dan gerak 5 menit',text:'Duduk terus-terusan lebih berbahaya dari yang kamu kira. Pasang timer. Berdiri, jalan ke dapur, stretch punggung, dan lanjutkan kerja.'},
+  {cat:'mind',catLabel:'Produktivitas',title:'Aturan 2 menit — lakukan sekarang atau jangan',text:'Tugas yang bisa selesai dalam 2 menit, kerjakan langsung. Jangan jadwalkan, jangan tunda. Otak kita buang lebih banyak energi untuk mengingat tugas kecil daripada mengerjakannya.'},
+  {cat:'money',catLabel:'Keuangan',title:'Catat pengeluaran harian — sekecil apapun',text:'Nggak perlu spreadsheet rumit. Notes HP cukup. "Kopi 25rb. Parkir 5rb. Grab 18rb." Kesadaran ini saja sudah cukup mengubah kebiasaan belanjamu.'},
+  {cat:'health',catLabel:'Kesehatan',title:'Makan protein di setiap makan',text:'Protein membuat kamu kenyang lebih lama, menjaga otot, dan menstabilkan gula darah. Telur, tahu, tempe, ayam, kacang-kacangan — semuanya mudah didapat dan terjangkau.'},
+];
+const catMap={health:'cat-health',mind:'cat-mind',money:'cat-money',sleep:'cat-sleep'};
+const masonry=document.getElementById('tips-masonry');
+masonry.innerHTML=tipsData.map((t,i)=>`
+<div class="tip-brick reveal ${t.featured?'featured':''}" style="transition-delay:${(i%3)*0.08}s">
+  <span class="tip-cat ${catMap[t.cat]}">${t.catLabel}</span>
+  <div class="tip-num">${String(i+1).padStart(2,'0')}</div>
+  <h3>${t.title}</h3>
+  <p>${t.text}</p>
+</div>`).join('');
+
+// ===== MOOD =====
+const moods=[
+  {e:'😴',label:'Ngantuk',tip:'Coba istirahat 20 menit (power nap) atau minum air dingin. Jangan minum kopi kalau sudah sore.'},
+  {e:'😰',label:'Stres',tip:'Tarik napas dalam 4 hitungan, tahan 4, buang 4. Lakukan 4-5 kali. Itu saja cukup untuk menenangkan sistem saraf.'},
+  {e:'😐',label:'Biasa aja',tip:'Coba mulai dengan satu tugas kecil yang bisa diselesaikan dalam 5 menit. Momentum kecil itu nyata.'},
+  {e:'🙂',label:'Oke',tip:'Bagus! Ini waktu yang pas untuk mengerjakan tugas yang butuh konsentrasi.'},
+  {e:'🔥',label:'Semangat',tip:'Manfaatkan energi ini untuk tugas yang paling menantang. Energi tinggi nggak datang setiap hari!'},
+  {e:'😔',label:'Down',tip:'Keluar sebentar, kena sinar matahari, atau hubungi orang yang kamu percaya. Nggak harus cerita banyak — cukup terhubung.'},
+];
+document.getElementById('mood-row').innerHTML=moods.map((m,i)=>`<button class="mood-btn" title="${m.label}" onclick="pickMood(${i})">${m.e}</button>`).join('');
+function pickMood(i){
+  document.querySelectorAll('.mood-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+  const r=document.getElementById('mood-result');
+  r.style.opacity=0;
+  setTimeout(()=>{r.textContent=moods[i].tip;r.style.opacity=1},200);
+}
+
+// ===== WATER CUPS =====
+let waterCount=0;
+const wc=document.getElementById('water-cups');
+wc.innerHTML=Array.from({length:8},(_,i)=>`<div class="cup" id="cup-${i}" onclick="toggleCup(${i})">💧</div>`).join('');
+function toggleCup(i){
+  const cups=document.querySelectorAll('.cup');
+  // fill/unfill up to i
+  const wasAll=waterCount>=i+1;
+  waterCount=wasAll?i:i+1;
+  cups.forEach((c,j)=>c.classList.toggle('filled',j<waterCount));
+  const msgs=['Belum ada — yuk mulai!','1 gelas — awal yang baik!','2 gelas — teruskan!','Setengah jalan — bagus!','Bagus! Hampir separuh.',`${waterCount} gelas — teruskan!`,`${waterCount} gelas — hampir target!`,'7 gelas — tinggal satu lagi!','🎉 Target tercapai! Luar biasa!'];
+  document.getElementById('water-info').innerHTML=`<strong style="color:var(--accent)">${waterCount}/8 gelas</strong> — ${msgs[Math.min(waterCount,8)]}`;
+}
+
+// ===== QUOTES =====
+const quotes=[
+  {text:"Konsistensi kecil setiap hari jauh lebih kuat dari semangat besar yang hanya sesekali.",author:"— Anonim"},
+  {text:"Jaga dirimu seperti seseorang yang bertanggung jawab atas orang-orang yang kamu sayangi.",author:"— Jordan Peterson"},
+  {text:"Perubahan terbesar dalam hidup dimulai dari kebiasaan terkecil.",author:"— James Clear, Atomic Habits"},
+  {text:"Kamu tidak bisa mengendalikan semua yang terjadi padamu, tapi kamu bisa mengendalikan cara kamu merespons.",author:"— Epictetus"},
+  {text:"Tidur yang cukup bukan kemewahan. Itu fondasi dari segalanya.",author:"— Matthew Walker, Why We Sleep"},
+  {text:"Uang yang tidak diinvestasikan hari ini adalah biaya peluang yang tersembunyi.",author:"— Warren Buffett"},
+  {text:"Hidup terlalu pendek untuk melakukan pekerjaan yang tidak berarti, dan terlalu panjang untuk menyia-nyiakan energimu.",author:"— Cal Newport"},
+];
+let qIdx=0;
+function renderQuote(){
+  const q=quotes[qIdx];
+  const t=document.getElementById('q-text');
+  const a=document.getElementById('q-author');
+  t.style.opacity=0;t.style.transform='translateY(8px)';
+  setTimeout(()=>{
+    t.textContent=`"${q.text}"`;a.textContent=q.author;
+    t.style.opacity=1;t.style.transform='none';
+    document.querySelectorAll('.quote-dot').forEach((d,i)=>d.classList.toggle('active',i===qIdx));
+  },300);
+}
+const qDotsEl=document.getElementById('q-dots');
+qDotsEl.innerHTML=quotes.map((_,i)=>`<div class="quote-dot${i===0?' active':''}" onclick="goQuote(${i})"></div>`).join('');
+function goQuote(i){qIdx=i;renderQuote()}
+renderQuote();
+setInterval(()=>{qIdx=(qIdx+1)%quotes.length;renderQuote()},6000);
+
+// ===== HABITS =====
+const habitsData=[
+  {id:1,name:'Minum 8 gelas air',sub:'Setiap gelas = +10% fungsi otak',ico:'💧'},
+  {id:2,name:'Olahraga / gerak aktif',sub:'Min. 20 menit — apapun bentuknya',ico:'🏃'},
+  {id:3,name:'Baca minimal 10 menit',sub:'Buku fisik, bukan feed sosmed',ico:'📖'},
+  {id:4,name:'Tidak scroll sebelum kerja',sub:'Proteksi fokus pagi hari',ico:'📵'},
+  {id:5,name:'Tidur sebelum tengah malam',sub:'Jam 10-11 malam adalah golden window',ico:'🌙'},
+  {id:6,name:'Makan sayur atau buah',sub:'Minimal satu kali dalam sehari',ico:'🥗'},
+];
+let habitsDone=new Set();
+function renderHabits(){
+  document.getElementById('habits-board').innerHTML=habitsData.map(h=>`
+    <div class="hb-item reveal ${habitsDone.has(h.id)?'done':''}" onclick="toggleHabit(${h.id})">
+      <div class="hb-check">${habitsDone.has(h.id)?'✓':''}</div>
+      <div class="hb-text">
+        <div class="hb-name">${h.ico} ${h.name}</div>
+        <div class="hb-sub">${habitsDone.has(h.id)?'✓ Selesai hari ini':h.sub}</div>
+      </div>
+    </div>`).join('');
+  const pct=Math.round(habitsDone.size/habitsData.length*100);
+  document.getElementById('hb-pct').textContent=pct+'%';
+  document.getElementById('hb-bar').style.width=pct+'%';
+  const msgs=['Belum ada — mulai dari yang paling mudah!','Bagus, sudah mulai bergerak!','Teruskan — kamu sudah di jalur yang benar!','Lebih dari setengah! Keren banget.','Hampir sempurna — satu lagi!','Sempurna! Hari ini benar-benar milik kamu 🎉'];
+  document.getElementById('hb-bar-label').textContent=msgs[habitsDone.size]||msgs[5];
+}
+function toggleHabit(id){habitsDone.has(id)?habitsDone.delete(id):habitsDone.add(id);renderHabits()}
+renderHabits();
+
+// ===== CALC TABS =====
+function switchTab(tab,btn){
+  document.querySelectorAll('.calc-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.calc-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ===== BMI =====
+function calcBMI(){
+  const w=parseFloat(document.getElementById('b-weight').value);
+  const h=parseFloat(document.getElementById('b-height').value)/100;
+  if(!w||!h)return;
+  const bmi=(w/(h*h)).toFixed(1);
+  let cat,col,tips,pct;
+  if(bmi<16){cat='Sangat Kurus';col='#ff6b35';tips=['Konsultasikan ke dokter segera','Tingkatkan asupan kalori bertahap','Fokus ke protein dan karbohidrat kompleks'];pct=10}
+  else if(bmi<18.5){cat='Berat Badan Kurang';col='#f0c040';tips=['Tambah porsi makan secara bertahap','Prioritaskan protein: telur, tahu, daging','Hindari diet ketat'];pct=25}
+  else if(bmi<25){cat='Normal — Pertahankan! ✓';col='#00e5a0';tips=['Jaga pola makan seimbang','Olahraga rutin 3-4x seminggu','Cukup tidur untuk menjaga metabolisme'];pct=60}
+  else if(bmi<30){cat='Berat Badan Lebih';col='#f0c040';tips=['Kurangi gula dan karbohidrat sederhana','Tambah aktivitas fisik secara bertahap','Jangan skip sarapan — justru kurangi makan malam'];pct=78}
+  else{cat='Obesitas';col='#ff6b35';tips=['Konsultasikan ke dokter atau ahli gizi','Perubahan gaya hidup lebih efektif dari diet ekstrem','Mulai dari langkah kecil: kurangi 200 kalori/hari'];pct=95}
+  document.getElementById('bmi-val').textContent=bmi;
+  document.getElementById('bmi-val').style.color=col;
+  document.getElementById('bmi-cat').textContent=cat;
+  document.getElementById('bmi-fill').style.width=pct+'%';
+  document.getElementById('bmi-tips').innerHTML=tips.map(t=>`<div class="output-tip">${t}</div>`).join('');
+}
+
+// ===== WATER =====
+function calcWater(){
+  const w=parseFloat(document.getElementById('w-weight').value);
+  const act=parseFloat(document.getElementById('w-act').value);
+  const cli=parseFloat(document.getElementById('w-climate').value);
+  if(!w)return;
+  const lit=(w*0.033*act*cli).toFixed(2);
+  const glasses=Math.ceil(lit/0.25);
+  const ml=Math.round(lit*1000);
+  document.getElementById('water-val').textContent=`${lit}L`;
+  document.getElementById('water-cat').textContent=`≈ ${glasses} gelas (250ml) — ${ml}ml per hari`;
+  document.getElementById('water-fill').style.width=Math.min(100,Math.round(lit/4*100))+'%';
+  document.getElementById('water-tips').innerHTML=[
+    `Spread evenly: minum ${Math.round(glasses/3)} gelas setiap sesi makan`,
+    'Minum segelas penuh begitu bangun — sebelum ngapa-ngapain',
+    'Cek warna urin: kuning pucat = cukup, kuning gelap = kurang minum'
+  ].map(t=>`<div class="output-tip">${t}</div>`).join('');
+}
+
+// ===== FACTS =====
+const facts=[
+  {h:'Otak kamu membuang 20% energi tubuh',b:'Padahal beratnya hanya 2% dari total berat badan. Itulah kenapa kamu merasa lapar dan lelah setelah berpikir keras.',tag:'Neurosains'},
+  {h:'Tidur kurang dari 6 jam = alkohol 0.05%',b:'Setelah 17-19 jam terjaga, performa kognitif kamu setara dengan orang dengan kadar alkohol darah 0.05%. Tidur itu bukan malas.',tag:'Tidur'},
+  {h:'Cek ponsel 58x per hari rata-rata',b:'Rata-rata orang dewasa mengecek ponsel 58 kali per hari. Setiap kali itu terjadi, dibutuhkan 23 menit untuk kembali ke konsentrasi penuh.',tag:'Digital'},
+  {h:'Jalan kaki meningkatkan kreativitas 81%',b:'Penelitian Stanford menemukan kreativitas meningkat 81% saat berjalan kaki. Bahkan di treadmill menghadap tembok.',tag:'Produktivitas'},
+  {h:'Hidrasi mempengaruhi suasana hati',b:'Dehidrasi ringan 1-2% saja bisa menurunkan konsentrasi, meningkatkan kecemasan, dan membuat kamu mudah marah. Air itu beneran "obat" gratis.',tag:'Kesehatan'},
+  {h:'Sarapan tidak harus di pagi hari',b:'Yang penting adalah kamu tidak melewatkan "makan pertama hari ini" — kapanpun itu. Yang merusak adalah langsung ngemil junk food setelah perut kosong lama.',tag:'Nutrisi'},
+];
+document.getElementById('facts-ticker').innerHTML=facts.map((f,i)=>`
+<div class="fact-row reveal" style="transition-delay:${i*0.08}s">
+  <div class="fact-num">${String(i+1).padStart(2,'0')}</div>
+  <div class="fact-body"><h4>${f.h}</h4><p>${f.b}</p></div>
+  <div class="fact-tag">${f.tag}</div>
+</div>`).join('');
+
+// ===== POMODORO =====
+const pomoModes={work:25*60,short:5*60,long:15*60};
+let pomoMode='work',pomoLeft=25*60,pomoTotal=25*60,pomoRunning=false,pomoInterval=null,pomoSessions=0;
+function setPomoMode(mode,btn){
+  resetPomo();pomoMode=mode;
+  pomoLeft=pomoModes[mode];pomoTotal=pomoModes[mode];
+  updatePomoUI();
+  document.querySelectorAll('.pomo-mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function togglePomo(){
+  if(pomoRunning){
+    clearInterval(pomoInterval);pomoRunning=false;
+    document.getElementById('pomo-start-btn').textContent='▶ Lanjut';
+  } else {
+    pomoRunning=true;
+    document.getElementById('pomo-start-btn').textContent='⏸ Pause';
+    const labels={work:'🔥 Fokus penuh...',short:'😌 Istirahat sebentar...',long:'🛋️ Istirahat panjang...'};
+    document.getElementById('pomo-label').textContent=labels[pomoMode];
+    pomoInterval=setInterval(()=>{
+      pomoLeft--;updatePomoUI();
+      if(pomoLeft<=0){
+        clearInterval(pomoInterval);pomoRunning=false;
+        if(pomoMode==='work'){pomoSessions++;updatePomoDots()}
+        document.getElementById('pomo-start-btn').textContent='▶ Mulai';
+        document.getElementById('pomo-label').textContent=pomoMode==='work'?'✅ Selesai! Istirahat dulu.':'🚀 Siap kerja lagi!';
+      }
+    },1000);
+  }
+}
+function resetPomo(){clearInterval(pomoInterval);pomoRunning=false;pomoLeft=pomoModes[pomoMode];updatePomoUI();document.getElementById('pomo-start-btn').textContent='▶ Mulai'}
+function skipPomo(){pomoLeft=0;clearInterval(pomoInterval);pomoRunning=false;if(pomoMode==='work'){pomoSessions++;updatePomoDots()}document.getElementById('pomo-start-btn').textContent='▶ Mulai';updatePomoUI()}
+function updatePomoUI(){
+  const m=String(Math.floor(pomoLeft/60)).padStart(2,'0'),s=String(pomoLeft%60).padStart(2,'0');
+  document.getElementById('pomo-time').textContent=`${m}:${s}`;
+  const C=741.4,p=1-(pomoLeft/pomoTotal);
+  document.getElementById('pomo-ring').style.strokeDashoffset=C*(1-p);
+}
+function updatePomoDots(){
+  const dots=document.getElementById('pomo-dots');
+  dots.innerHTML=Array.from({length:4},(_,i)=>`<div class="pomo-session-dot${i<pomoSessions%4?` filled`:''}"></div>`).join('');
+  document.getElementById('pomo-stext').textContent=
+    pomoSessions===0?'Selesaikan 4 sesi untuk istirahat panjang':
+    `${pomoSessions} sesi selesai${pomoSessions%4===0?' — Ambil istirahat panjang! 🎉':''}`;
+}
+updatePomoDots();
+
+// ===== SCROLL REVEAL =====
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})
+},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+// ===== COUNT UP STATS =====
+function countUp(el,target,dur=1500){
+  let start=null;
+  function step(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    el.textContent=Math.floor(p*target);
+    if(p<1)requestAnimationFrame(step);else el.textContent=target;
+  }
+  requestAnimationFrame(step);
+}
+const statsObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('[data-count]').forEach(el=>countUp(el,parseInt(el.dataset.count)));
+      statsObs.disconnect();
+    }
+  });
+},{threshold:0.5});
+const statsSection=document.querySelector('.hero-stats');
+if(statsSection)statsObs.observe(statsSection);
+</script>
+</body>
+</html>
